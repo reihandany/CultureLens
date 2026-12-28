@@ -1,3 +1,4 @@
+
 import base64
 import json
 from pathlib import Path
@@ -8,17 +9,21 @@ import streamlit as st
 
 from utils import load_bert_model, predict_social_dilemma
 
+st.set_page_config(
+    page_title="CultureLens",
+    layout="wide"
+)
 
 ROOT_DIR = Path(__file__).resolve().parents[1]
 DATA_DIR = ROOT_DIR / "data"
 RESULTS_DIR = ROOT_DIR / "results"
 
-
-st.set_page_config(
-    page_title="CultureLens",
-    layout="wide",
+st.write("Project directory:", str(ROOT_DIR))
+st.write("Model directory:", str(ROOT_DIR / "models" / "bert_best"))
+st.write(
+    "Model directory exists:",
+    (ROOT_DIR / "models" / "bert_best").exists()
 )
-
 
 @st.cache_resource
 def get_model():

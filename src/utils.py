@@ -8,10 +8,8 @@ from transformers import (
     AutoModelForSequenceClassification
 )
 
-# Root project directory
 ROOT_DIR = Path(__file__).resolve().parent.parent
 
-# Model and label paths
 MODEL_DIR = ROOT_DIR / "models" / "bert_best"
 
 LABEL_PATH = (
@@ -25,13 +23,11 @@ DEVICE = torch.device(
 
 def load_bert_model():
 
-    # Check model directory
     if not MODEL_DIR.exists():
         raise FileNotFoundError(
             f"Model directory not found: {MODEL_DIR}"
         )
 
-    # Check required files
     required_files = [
         "config.json",
         "model.safetensors",
@@ -46,19 +42,16 @@ def load_bert_model():
                 f"Required model file not found: {file_path}"
             )
 
-    # Check label mapping
     if not LABEL_PATH.exists():
         raise FileNotFoundError(
             f"Label mapping not found: {LABEL_PATH}"
         )
 
-    # Load tokenizer locally
     tokenizer = AutoTokenizer.from_pretrained(
         str(MODEL_DIR),
         local_files_only=True
     )
 
-    # Load BERT locally
     model = AutoModelForSequenceClassification.from_pretrained(
         str(MODEL_DIR),
         local_files_only=True
@@ -71,3 +64,50 @@ def load_bert_model():
         label_mapping = json.load(f)
 
     return model, tokenizer, label_mapping
+
+
+def predict_social_dilemma(text, model, tokenizer, label_mapping):
+
+    inputs = tokenizer(
+        text,
+        return_tensors="pt",
+        truncation=True,
+        padding=True,
+        max_length=192
+    )
+
+    inputs = {
+        key: value.to(DEVICE)
+        for key, value in inputs.items()
+    }
+
+    with torch.no_grad():
+        outputs = model(**inputs)
+
+    probabilities = torch.softmax(
+        outputs.logits,
+        dim=1
+    )
+
+    predicted_id = torch.argmax(
+        probabilities,
+        dim=1
+    ).item()
+
+    confidence = probabilities[0][predicted_id].item()
+
+    if str(predicted_id) in label_mapping:
+        predicted_label = label_mapping[str(predicted_id)]
+    else:
+        predicted_label = next(
+            (
+                label for label, idx in label_mapping.items()
+                if idx == predicted_id
+            ),
+            str(predicted_id)
+        )
+
+    probability_list = probabilities[0].cpu().tolist()
+
+    return predicted_label, confidence, probability_list
+
