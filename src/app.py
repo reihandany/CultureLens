@@ -18,13 +18,6 @@ ROOT_DIR = Path(__file__).resolve().parents[1]
 DATA_DIR = ROOT_DIR / "data"
 RESULTS_DIR = ROOT_DIR / "results"
 
-st.write("Project directory:", str(ROOT_DIR))
-st.write("Model directory:", str(ROOT_DIR / "models" / "bert_best"))
-st.write(
-    "Model directory exists:",
-    (ROOT_DIR / "models" / "bert_best").exists()
-)
-
 @st.cache_resource
 def get_model():
     return load_bert_model()
@@ -532,7 +525,16 @@ st.markdown(
         }
 
         [data-testid="stSidebar"] [role="radiogroup"] label > div:first-child {
-            display: none;
+            display: none !important;
+        }
+
+        [data-testid="stSidebar"] [role="radiogroup"] label > span:first-child,
+        [data-testid="stSidebar"] [role="radiogroup"] label [role="radio"],
+        [data-testid="stSidebar"] [role="radiogroup"] label [data-baseweb="radio"],
+        [data-testid="stSidebar"] [role="radiogroup"] label::before,
+        [data-testid="stSidebar"] [role="radiogroup"] label::after {
+            display: none !important;
+            content: none !important;
         }
 
         [data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked)
@@ -543,7 +545,11 @@ st.markdown(
         }
 
         [data-testid="stSidebar"] [role="radiogroup"] input {
-            display: none;
+            display: none !important;
+            appearance: none !important;
+            width: 0 !important;
+            height: 0 !important;
+            margin: 0 !important;
         }
 
         .brand-mark {
