@@ -1,5 +1,4 @@
 models/
 data/raw/
-data/pact_culture_personalization_demographic_instances.csv
 src/__pycache__/
 *.pyc
