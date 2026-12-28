@@ -250,34 +250,27 @@ dashboard_theme_styles = """
             color: #f5eff8;
         }
 
-        [data-testid="stSidebar"] [role="radiogroup"] label {
-            color: #b8adbf;
-            border-radius: 10px;
-            padding: 0.6rem 0.7rem;
+        [data-testid="stSidebar"] [data-testid="stButton"] button {
+            width: 100%;
+            min-height: 42px;
+            justify-content: flex-start;
+            text-align: left;
+            color: #b8adbf !important;
+            background: transparent !important;
+            border: 0 !important;
+            border-radius: 10px !important;
+            box-shadow: none !important;
+            padding: 0.6rem 0.7rem !important;
         }
 
-        [data-testid="stSidebar"] [role="radiogroup"] label:hover {
-            background: #211a27;
-        }
-
-        [data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked) {
-            background: linear-gradient(110deg, #8a4aa8, #bd70d4);
-            color: #ffffff;
-        }
-
-        [data-testid="stSidebar"] [data-testid="stRadio"] {
-            padding: 0;
-            background: transparent;
-            border: 0;
-            border-radius: 0;
-            margin: 0.6rem 0 1rem 0;
-        }
-
-        [data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked)
-        [data-testid="stMarkdownContainer"],
-        [data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked)
-        [data-testid="stMarkdownContainer"] p {
+        [data-testid="stSidebar"] [data-testid="stButton"] button:hover {
             color: #ffffff !important;
+            background: #211a27 !important;
+        }
+
+        [data-testid="stSidebar"] [data-testid="stButton"] button[data-testid="stBaseButton-primary"] {
+            color: #ffffff !important;
+            background: linear-gradient(110deg, #8a4aa8, #bd70d4) !important;
         }
 
         [data-testid="stSidebar"] .sidebar-footer {
@@ -495,61 +488,6 @@ st.markdown(
         [data-testid="stSidebar"] [data-testid="stMarkdownContainer"] h2,
         [data-testid="stSidebar"] [data-testid="stMarkdownContainer"] h3 {
             color: #20202a;
-        }
-
-        [data-testid="stSidebar"] [role="radiogroup"] label {
-            background: transparent;
-            color: #4a4a55;
-            border-radius: 7px;
-            padding: 0.48rem 0.65rem;
-            margin: 0.15rem 0;
-        }
-
-        [data-testid="stSidebar"] [role="radiogroup"] label:hover {
-            background: #f4edf7;
-        }
-
-        [data-testid="stSidebar"] [data-testid="stRadio"],
-        [data-testid="stSidebar"] [role="radiogroup"] {
-            width: 100%;
-        }
-
-        [data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked) {
-            background: linear-gradient(110deg, #82459a, #b46ac9);
-            color: #ffffff;
-            font-weight: 700;
-            width: 100%;
-            margin: 0.15rem 0;
-            box-sizing: border-box;
-            border-radius: 10px;
-        }
-
-        [data-testid="stSidebar"] [role="radiogroup"] label > div:first-child {
-            display: none !important;
-        }
-
-        [data-testid="stSidebar"] [role="radiogroup"] label > span:first-child,
-        [data-testid="stSidebar"] [role="radiogroup"] label [role="radio"],
-        [data-testid="stSidebar"] [role="radiogroup"] label [data-baseweb="radio"],
-        [data-testid="stSidebar"] [role="radiogroup"] label::before,
-        [data-testid="stSidebar"] [role="radiogroup"] label::after {
-            display: none !important;
-            content: none !important;
-        }
-
-        [data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked)
-        [data-testid="stMarkdownContainer"],
-        [data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked)
-        [data-testid="stMarkdownContainer"] p {
-            color: #ffffff !important;
-        }
-
-        [data-testid="stSidebar"] [role="radiogroup"] input {
-            display: none !important;
-            appearance: none !important;
-            width: 0 !important;
-            height: 0 !important;
-            margin: 0 !important;
         }
 
         .brand-mark {
@@ -891,6 +829,12 @@ st.markdown(
 )
 
 
+def set_active_page(page):
+    st.session_state.active_page = page
+
+
+st.session_state.setdefault("active_page", "Dilemma Analyzer")
+
 with st.sidebar:
     st.markdown(
         """
@@ -898,22 +842,41 @@ with st.sidebar:
         """,
         unsafe_allow_html=True,
     )
-    active_page = st.radio(
-        "Navigation",
-        ["Dilemma Analyzer", "Model Overview", "Data Insights"],
-        format_func=lambda page: {
-            "Dilemma Analyzer": "⌕  Dilemma Analyzer",
-            "Model Overview": "▣  Model Overview",
-            "Data Insights": "▥  Data Insights",
-        }[page],
-        label_visibility="collapsed",
-        width="stretch",
+    nav_items = (
+        ("Dilemma Analyzer", "⌕", "nav_dilemma_analyzer"),
+        ("Model Overview", "▣", "nav_model_overview"),
+        ("Data Insights", "▥", "nav_data_insights"),
+    )
+    for page, icon, widget_key in nav_items:
+        st.button(
+            f"{icon}  {page}",
+            key=widget_key,
+            type="primary" if page == st.session_state.active_page else "secondary",
+            on_click=set_active_page,
+            args=(page,),
+            width="stretch",
+        )
+
+    active_nav_key = dict((page, key) for page, _, key in nav_items)[
+        st.session_state.active_page
+    ]
+    st.markdown(
+        f"""
+        <style>
+            [data-testid="stSidebar"] .st-key-{active_nav_key} button {{
+                color: #ffffff !important;
+                background: linear-gradient(110deg, #8a4aa8, #bd70d4) !important;
+            }}
+        </style>
+        """,
+        unsafe_allow_html=True,
     )
     st.markdown(
         '<div class="sidebar-footer">Fine-tuned BERT<br>Social dilemma model</div>',
         unsafe_allow_html=True,
     )
 
+active_page = st.session_state.active_page
 
 st.session_state.setdefault("prediction", None)
 
